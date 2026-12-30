@@ -12,6 +12,9 @@ ROOT_URLCONF = "socialsim.urls"
 TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "DIRS": [BASE_DIR / "templates"], "APP_DIRS": True, "OPTIONS": {"context_processors": ["django.template.context_processors.request", "django.contrib.auth.context_processors.auth", "django.contrib.messages.context_processors.messages"]}}]
 WSGI_APPLICATION = "socialsim.wsgi.application"
 DATABASES = {"default": dj_database_url.config(default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}", conn_max_age=600)}
+DM_SIM_DB_PATH = os.getenv("DM_SIM_DB_PATH", "")
+if DM_SIM_DB_PATH:
+    DATABASES["dmsim"] = {"ENGINE": "django.db.backends.sqlite3", "NAME": DM_SIM_DB_PATH, "OPTIONS": {"timeout": 10}}
 AUTH_PASSWORD_VALIDATORS = [{"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"}, {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"}]
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "Asia/Kolkata"

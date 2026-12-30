@@ -6,11 +6,13 @@ from django.shortcuts import get_object_or_404, redirect, render
 from .forms import CommentForm, PostForm, StoryForm
 from .models import Comment, Follow, Like, Post, SavedPost, Story
 from advertisements.models import Campaign
+from advertisements.integration import get_dm_sim_campaigns
 @login_required
 def home(request):
     followed = Follow.objects.filter(follower=request.user).values_list("following_id", flat=True)
     posts = Post.objects.filter(Q(author_id__in=followed) | Q(author=request.user)).select_related("author").prefetch_related("likes", "comments")
-    sponsored = next((campaign for campaign in Campaign.objects.filter(status="active").select_related("owner") if campaign.eligible()), None)
+    external_sponsored = next(iter(get_dm_sim_campaigns()), None)
+    sponsored = external_sponsored or next((campaign for campaign in Campaign.objects.filter(status="active").select_related("owner") if campaign.eligible()), None)
     return render(request, "feed/home.html", {"page": Paginator(posts.order_by("-created_at"), 10).get_page(request.GET.get("page")), "post_form": PostForm(), "comment_form": CommentForm(), "sponsored": sponsored})
 @login_required
 def create_post(request):

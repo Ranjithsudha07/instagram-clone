@@ -27,3 +27,13 @@ class AdvertisementEvent(models.Model):
     class Meta:
         constraints = [models.UniqueConstraint(fields=("campaign", "user", "kind", "event_id"), name="unique_ad_event")]
         indexes = [models.Index(fields=("campaign", "kind")), models.Index(fields=("user", "kind"))]
+
+class ExternalAdvertisementEvent(models.Model):
+    campaign_id = models.CharField(max_length=120)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="external_ad_events")
+    kind = models.CharField(max_length=20, choices=AdvertisementEvent.KIND)
+    event_id = models.UUIDField(default=uuid.uuid4)
+    created_at = models.DateTimeField(auto_now_add=True)
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=("campaign_id", "user", "kind", "event_id"), name="unique_external_ad_event")]
+        indexes = [models.Index(fields=("campaign_id", "kind")), models.Index(fields=("user", "kind"))]

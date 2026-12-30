@@ -24,7 +24,33 @@ The feed currently includes the first eligible active campaign as a sponsored ca
 
 ## DM Sim Labs integration
 
-The existing DM Sim Labs source was not present in this workspace, so no campaign schema was guessed and no existing files were modified. To integrate without APIs:
+DM Sim Labs is a Node/Express application using SQLite. Its `campaigns` and `ads` tables are read directly by the Django adapter in `advertisements/integration.py`; no REST API, webhook, API key, or frontend call is used.
+
+Set the same database path in Social Sim after DM Sim Labs has created its database:
+
+```powershell
+$env:DM_SIM_DB_PATH = "C:\Users\ranji\Downloads\insta  clone\DM-SIM-LABS\dm-sim-labs-master\data\dmsimlabs.db"
+```
+
+Then start both applications in separate terminals:
+
+```powershell
+# DM Sim Labs
+cd "C:\Users\ranji\Downloads\insta  clone\DM-SIM-LABS\dm-sim-labs-master"
+npm.cmd run seed
+npm.cmd start
+
+# Social Sim
+cd "C:\Users\ranji\Downloads\insta  clone\social-sim"
+$env:DM_SIM_DB_PATH = "C:\Users\ranji\Downloads\insta  clone\DM-SIM-LABS\dm-sim-labs-master\data\dmsimlabs.db"
+..\.venv\Scripts\python.exe manage.py runserver
+```
+
+When a DM Sim Labs campaign is `Active`, within its start/end dates, under budget, and has an active ad creative, Social Sim displays it as a sponsored feed card. Social Sim writes impressions and clicks to a shared `socialsim_ad_events` table in the DM database and increments the matching campaign/ad counters.
+
+The adapter uses a dedicated alias rather than replacing Social Sim's default database. This preserves existing Social Sim users and content while allowing the ad system to read the DM database.
+
+The existing DM Sim Labs source was inspected and no source files were modified. To integrate without APIs:
 
 1. Point both Django projects at the same PostgreSQL database.
 2. Compare DM Sim Labs campaign columns with `advertisements_campaign` and map them through a shared Django model or an explicit database view.
