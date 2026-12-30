@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<h1>Saved posts</h1><div class="grid">{% for post in posts %}<article class="tile">{% if post.image %}<img src="{{ post.image.url }}">{% endif %}<p>{{ post.caption }}</p></article>{% empty %}<p>No saved posts yet.</p>{% endfor %}</div>{% endblock %}

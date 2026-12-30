@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<article class="card post"><b>@{{ post.author.username }}</b>{% if post.image %}<img src="{{ post.image.url }}">{% endif %}<p>{{ post.caption }}</p></article>{% endblock %}
