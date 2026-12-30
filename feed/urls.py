@@ -1,0 +1,3 @@
+from django.urls import path
+from .views import add_comment, create_post, explore, home, post_detail, saved, stories, toggle_follow, toggle_like, toggle_saved
+urlpatterns = [path("", home, name="home"), path("explore/", explore, name="explore"), path("post/<int:pk>/", post_detail, name="post_detail"), path("post/create/", create_post, name="create_post"), path("post/<int:pk>/like/", toggle_like, name="toggle_like"), path("post/<int:pk>/comment/", add_comment, name="add_comment"), path("profile/<str:username>/follow/", toggle_follow, name="toggle_follow"), path("saved/", saved, name="saved"), path("post/<int:pk>/save/", toggle_saved, name="toggle_saved"), path("stories/", stories, name="stories")]
